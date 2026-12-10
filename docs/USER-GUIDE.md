@@ -157,6 +157,6 @@
 2. To move devices, transfer the backup file, open Training Tracker on the new device and select the matching profile type. Tap **Restore backup**, choose the file and confirm replacement. Use **History** and the diaries to verify the entries. Restore requires a full profile backup; program files go through **Import program**.
 3. Choose **Workout CSV** for set-level rows or **Summary CSV** for workout totals. These are spreadsheet exports. Use the JSON backup to restore.
 4. On iPhone, open the site in Safari, tap **Share → Add to Home Screen → Add**, then open the installed app once online to cache it. Log workouts and read this guide offline from that same app. Back up from the browser or installed app where you actually record workouts.
-5. If the app looks empty, check your profile name, the device and browser, and any date or exercise filters. If storage changed in another tab, reload to use the saved profile. If you see an older version, close all tracker tabs and the installed app, then reopen online.
+5. If the app looks empty, check your profile name, the device and browser, and any date or exercise filters. If storage changed in another tab, reload to use the saved profile. Settings shows the installed version. If you still see an older screen, finish any open edits, close the tracker, and reopen it online. Keep your website data so your local workouts stay on the device.
 
 [Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)

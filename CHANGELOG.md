@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Refresh outdated offline installations and display the installed version in Settings.
+
 ## 0.4.0
 
 - Removed demonstration mode and the automatic program assignment. Added dashboard profile creation and goal and schedule filters for 14 editable programs.

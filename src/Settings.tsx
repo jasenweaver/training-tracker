@@ -17,6 +17,7 @@ export function Settings() {
   return (
     <section>
       <h1>Settings</h1>
+      <p>Training Tracker · Version {__APP_VERSION__}</p>
       <article>
         <h2>Training profile</h2>
         <p>

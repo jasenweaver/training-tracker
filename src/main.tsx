@@ -211,6 +211,12 @@ function App() {
     </>
   );
 }
+// Consume the one-time refresh before the user opens a workout.
+const openedUrl = new URL(location.href);
+if (openedUrl.searchParams.has("update")) {
+  openedUrl.searchParams.delete("update");
+  history.replaceState(history.state, "", openedUrl);
+}
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider>
@@ -220,5 +226,16 @@ createRoot(document.getElementById("root")!).render(
 );
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js");
+    void navigator.serviceWorker
+      .register(import.meta.env.BASE_URL + "sw.js", { updateViaCache: "none" })
+      .then((registration) => {
+        function checkUpdate() {
+          if (navigator.onLine) void registration.update().catch(() => {});
+        }
+        checkUpdate();
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") checkUpdate();
+        });
+      })
+      .catch(() => {});
   });

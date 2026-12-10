@@ -160,3 +160,31 @@
 5. If the app looks empty, check your profile name, the device and browser, and any date or exercise filters. If storage changed in another tab, reload to use the saved profile. Settings shows the installed version. If you still see an older screen, finish any open edits, close the tracker, and reopen it online. Keep your website data so your local workouts stay on the device.
 
 [Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)
+
+## Create a supplement stack and record use
+
+1. Open **Supplements → My stacks → Create stack**. Enter a name such as Training days.
+2. Under **Product name**, pick a previously logged name or type one, then tap **Add product**. Repeat for each product and tap **Save stack**. Use the same product names when logging intake. Capitalization and leading or trailing spaces are ignored.
+3. Use **Taken**, **Skip**, or **Log intake** to record what happened on each date. Saving a stack by itself records no intake. A renamed product can be included by adding its previous name when appropriate, but the full-stack count requires every listed name.
+4. Use **Edit stack** to update or delete the grouping. Changes update how comparisons group historical intakes. For a new combination, save a separate stack so you can compare both definitions. Deleting a stack preserves individual intake entries. Settings backups include saved stacks.
+
+[Open Supplements](https://jasenweaver.github.io/training-tracker/#/Supplements)
+
+## Compare gains across supplement stacks
+
+1. Open **Analytics → Compare stacks**. Choose a stack for each period or leave **All logged intake (baseline)** to inspect all products logged during that period. Baseline can include supplements.
+2. Set the inclusive start and end dates for each period. Choose two non-overlapping ranges ending today or earlier. The initial ranges are the previous two consecutive 28-day periods. Choose **Lift to compare** to view its heaviest completed load and estimated strength.
+3. Read **Training outcomes** across the two columns. The estimate uses the best eligible working set per day. The change per week uses the first and last measured dates. A single measured day gives one observation. Weight and waist are separate measurements. The app does not estimate muscle gain from a change in scale weight.
+4. Read **Recorded intake** for the number of days marked taken, skipped or unlogged and total recorded amounts by unit. A day with both a skipped and a taken entry counts as taken. The full-stack figure requires every named product to have a taken entry that day. Unlogged dates have unknown intake.
+5. Check differences in program, block, weekly sets, nutrition and sleep before interpreting a change. Calories average only days with food entries. Protein averages days where all entered foods have protein values. Partial meal logs can understate both. Similar trends do not establish that a product caused a gain.
+
+[Open Compare stacks](https://jasenweaver.github.io/training-tracker/#/Stack-comparison)
+
+## Review stack suggestions by goal and program
+
+1. Open **Supplements → Stack suggestions**. Choose your goal and a program. The active program is initially selected when available. Exploring another program here leaves your training schedule unchanged.
+2. Read each option’s reason and evidence. The rules consider resistance exercises in the selected program and, for protein, your own nutrition target and at least three days with protein values in the past seven days. An empty result means the rules found no additional option. The NIH evidence review is linked in the app.
+3. Review existing products and their labels for overlapping ingredients. The app checks routine names and cannot identify ingredients in proprietary blends. Suggestions are optional educational information for adults.
+4. To use an option, tap its **Review** button. Enter your chosen amount and unit, then **Save routine**. Closing the dialog leaves it unsaved. No dose or intake is automatically recorded. To compare that product later, log its use and optionally include its name in **My stacks**.
+
+[Open Supplements](https://jasenweaver.github.io/training-tracker/#/Supplements)

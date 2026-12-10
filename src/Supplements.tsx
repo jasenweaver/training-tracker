@@ -1,3 +1,4 @@
+import { StackLibrary } from "./StackLibrary";
 import { useState } from "react";
 import { Plus, Check } from "lucide-react";
 import { useApp } from "./store";
@@ -176,6 +177,7 @@ export function Supplements() {
             </div>
           ))}
       </details>
+      <StackLibrary review={editPlan} />
       {plan && (
         <Modal title="Supplement routine" close={() => editPlan(null)}>
           <form

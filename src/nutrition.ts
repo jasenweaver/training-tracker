@@ -58,8 +58,19 @@ export const dose = z.object({
 export type Food = z.infer<typeof food>;
 export type Routine = z.infer<typeof routine>;
 export type Dose = z.infer<typeof dose>;
+export const stack = z.object({
+  id: name,
+  name,
+  items: z
+    .array(name)
+    .min(1)
+    .max(80)
+    .refine((xs) => new Set(xs.map((x) => x.toLowerCase())).size === xs.length),
+});
+export type Stack = z.infer<typeof stack>;
 export const diary = z
   .object({
+    stacks: z.array(stack).max(200).default([]),
     foods: z.array(food),
     targets,
     plans: z.array(routine),
@@ -70,7 +81,7 @@ export const diary = z
       new Set(xs.map((x) => x.id)).size === xs.length;
     const linked = d.doses.filter((x) => x.routineId !== null);
     if (
-      ![d.foods, d.plans, d.doses].every(ids) ||
+      ![d.foods, d.plans, d.doses, d.stacks].every(ids) ||
       new Set(linked.map((x) => x.date + "|" + x.routineId)).size !==
         linked.length ||
       linked.some((x) => !d.plans.some((p) => p.id === x.routineId))
@@ -82,7 +93,7 @@ export const diary = z
   });
 export type Diary = z.infer<typeof diary>;
 export function emptyDiary(): Diary {
-  return { foods: [], targets: {}, plans: [], doses: [] };
+  return { stacks: [], foods: [], targets: {}, plans: [], doses: [] };
 }
 export function totals(rows: Food[], k: Nutrient) {
   const entered = rows.filter((f) => f[k] !== null);

@@ -289,6 +289,9 @@ export function Analytics() {
         <div>
           <h1>Analytics</h1>
           <p>Strength, volume and training frequency.</p>
+          <a className="header-help" href="#/Stack-comparison">
+            Compare stacks
+          </a>
         </div>
         <select
           aria-label="Date range"

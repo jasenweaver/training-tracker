@@ -1,6 +1,6 @@
 {
   "name": "training-tracker",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Device-local strength training log and program manager",
   "scripts": {
     "test": "vitest run",
@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node scripts/cache.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "pretest": "node scripts/check-guide.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",

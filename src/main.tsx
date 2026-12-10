@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { Provider, useApp } from "./store";
 import { AthleteProfiles } from "./AthleteProfiles";
+import { StackComparison } from "./StackComparison";
 import { Dashboard } from "./Dashboard";
 import { Workout } from "./Workout";
 import { Programs } from "./Programs";
@@ -103,6 +104,8 @@ function App() {
       <Programs key={route} coach={route === "Coach"} />
     ) : route === "Exercises" ? (
       <Exercises />
+    ) : route === "Stack-comparison" ? (
+      <StackComparison />
     ) : route === "Analytics" ? (
       <Analytics />
     ) : ["Recovery", "Body Metrics", "Cardio"].includes(route) ? (

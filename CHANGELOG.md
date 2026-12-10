@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Added named supplement stacks, two-period training comparisons and evidence-linked suggestions by program and goal. Added in-app instructions and a CI guide-update check.
+
 ## 0.4.1
 
 - Refresh outdated offline installations and display the installed version in Settings.

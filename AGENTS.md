@@ -1,0 +1,1 @@
+Update docs/USER-GUIDE.md in the same release as every user-facing addition or workflow change. Describe where to find it, how to use it, and how its results or changes should be interpreted. The Help screen renders this file offline.

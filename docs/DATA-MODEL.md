@@ -16,3 +16,5 @@ Canonical storage uses pounds, inches, miles, feet, minutes and local calendar d
 Schema 2 adds the notification preference. The migration accepts schema 1 and applies the missing default. Unsupported schemas, duplicate session IDs and invalid active-profile references reject restoration before any write.
 
 Schema 3 adds a diary aggregate with food entries, optional nutrient targets, supplement routines and dated intake snapshots. Each scheduled routine can have one status per day. Additional intakes are independent entries. Version 1 and 2 personal backups migrate with an empty diary. Existing demo profiles receive sample diary data during the storage upgrade.
+
+The local athlete directory maps stable IDs to display names. The original personal key continues to own existing personal records. New athletes each own an independent versioned profile and revision counter. Creating or removing an athlete updates the directory and data in a single IndexedDB transaction. Backups cover the selected athlete only.

@@ -66,7 +66,7 @@ function path() {
   }
 }
 function App() {
-  const { db, change, mode, switchMode } = useApp(),
+  const { db, change, mode, switchMode, activeAthlete } = useApp(),
     [route, page] = useState(path),
     [more, menu] = useState(false);
   useEffect(() => {
@@ -150,7 +150,7 @@ function App() {
         <div className="profile">
           <UserRound />
           <div>
-            {mode === "demo" ? "Demo profile" : "Personal profile"}
+            {mode === "demo" ? "Demo profile" : activeAthlete.name}
             <small>Local workspace</small>
           </div>
         </div>
@@ -183,12 +183,16 @@ function App() {
               onClick={() => switchMode(mode === "demo" ? "personal" : "demo")}
             >
               {mode === "demo" ? <FlaskConical /> : <UserRound />}
-              {mode === "demo" ? "Demo mode" : "Personal profile"}
+              <span>{mode === "demo" ? "Demo mode" : activeAthlete.name}</span>
               <ArrowRight />
             </button>
           </div>
         </header>
-        <main id="main" tabIndex={-1} key={mode}>
+        <main
+          id="main"
+          tabIndex={-1}
+          key={mode === "demo" ? "demo" : activeAthlete.id}
+        >
           {body}
         </main>
       </div>

@@ -1,3 +1,4 @@
+import { AthleteProfiles } from "./AthleteProfiles";
 import { useState } from "react";
 import { useApp } from "./store";
 import { seed } from "./data";
@@ -6,7 +7,7 @@ import { migrate, uid } from "./model";
 import { volume, sets, records } from "./domain";
 import { Field, download, csv, readFile } from "./ui";
 export function Settings() {
-  const { db, mode, switchMode, change, notice } = useApp(),
+  const { db, mode, switchMode, change, notice, activeAthlete } = useApp(),
     [goal, setGoal] = useState(""),
     [metric, setMetric] = useState("Weekly workouts"),
     [target, setTarget] = useState(""),
@@ -21,7 +22,7 @@ export function Settings() {
         <p>
           {mode === "demo"
             ? "You are exploring synthetic demonstration records."
-            : "Your personal profile is active."}{" "}
+            : activeAthlete.name + " is active."}{" "}
           Each profile is stored separately in this browser.
         </p>
         <div className="toolbar">
@@ -36,7 +37,9 @@ export function Settings() {
                 confirm(
                   mode === "demo"
                     ? "Reset all demonstration data?"
-                    : "Delete every record in your personal profile?",
+                    : "Reset all records and preferences for " +
+                        activeAthlete.name +
+                        "?",
                 )
               ) {
                 change((b) => Object.assign(b, seed(mode === "demo")));
@@ -48,6 +51,7 @@ export function Settings() {
           </button>
         </div>
       </article>
+      <AthleteProfiles />
       <article>
         <h2>Display & workout preferences</h2>
         <div className="fields">
@@ -304,11 +308,19 @@ export function Settings() {
         <div className="toolbar">
           <button
             onClick={() =>
-              download("training-tracker-" + mode + ".json", {
-                format: "training-tracker-backup",
-                profile: mode,
-                data: db,
-              })
+              download(
+                "training-tracker-" +
+                  (mode === "demo"
+                    ? "demo"
+                    : activeAthlete.name.replace(/[^a-zA-Z0-9_-]+/g, "-")) +
+                  ".json",
+                {
+                  format: "training-tracker-backup",
+                  profile: mode,
+                  profileName: mode === "demo" ? "Demo" : activeAthlete.name,
+                  data: db,
+                },
+              )
             }
           >
             Export backup
@@ -331,9 +343,13 @@ export function Settings() {
                   const restored = migrate(raw.data);
                   if (
                     confirm(
-                      "Replace this " +
-                        mode +
-                        " profile with the validated backup?",
+                      "Replace all training data in " +
+                        (mode === "demo" ? "Demo" : activeAthlete.name) +
+                        " with " +
+                        (typeof raw.profileName === "string"
+                          ? raw.profileName.slice(0, 40) + "’s backup"
+                          : "the selected backup") +
+                        "?",
                     )
                   ) {
                     change((b) => Object.assign(b, restored));

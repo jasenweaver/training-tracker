@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — Athlete profiles
+
+Create, rename, switch and remove local athlete profiles. The original personal profile keeps its existing records. Backups identify the athlete and restore into the selected profile.
+
 ## 0.2.1 — In-app user guide
 
 Added searchable offline Help with guided setup, program creation, workout logging, deletion and backup instructions.

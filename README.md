@@ -1,6 +1,6 @@
 # Training Tracker
 
-Training Tracker is a device-local strength training log. The demonstration profile opens with twelve weeks of synthetic training. Switch to the personal profile in the top bar or Settings to begin with empty records.
+Training Tracker is a device-local strength training log. The demonstration profile opens with twelve weeks of synthetic training. Open Settings → Athlete profiles to create or switch named local profiles. The original personal profile keeps its existing records. The searchable Help section covers setup, logging, sharing and backups.
 
 ## Run
 

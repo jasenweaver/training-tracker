@@ -2,12 +2,22 @@
 
 ## Start here: leave demo mode and log your first workout
 
-1. Open **Settings**. On a phone, tap **More → Settings**. Under **Training profile**, tap **Use personal profile**. The button in the top bar now reads **Personal profile**. If you already see that label, you’re ready to log your training.
+1. Open **Settings**. On a phone, tap **More → Settings**. Under **Training profile**, tap **Use personal profile**. The top bar now shows your personal profile name. If you already see that label, you’re ready to log your training.
 2. In **Settings**, choose your **Weight units**. Open **Programs** and look for **Active program**. You can start with the built-in **Return to Training** program immediately. To use another program, find its card and tap **Set active**.
 3. Open **Workout**. Under **Workout template**, select the session you want, such as **Upper Body A**, then tap **Start workout**. The dashboard also offers a shortcut to its displayed session.
 4. For your first set, enter the weight you actually used and your reps. For example, if you lifted 50 lb for 10 reps, enter **50** and **10**. Tap the check mark in **Done**. The recorded set starts the exercise’s rest timer.
 5. When you’re finished, tap **Finish workout**. Look in **History → Details** to see exactly what you saved. On your next visit, the logger shows previous completed performance for that exercise.
 6. To keep a copy, open **Settings → Export backup** and save the JSON file. Demo and personal profiles have separate logs. Switching back to **Explore demonstration** lets you practice without changing your personal records.
+
+[Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)
+
+## Create and switch athlete profiles
+
+1. Open **Settings → Athlete profiles → Create profile**. Enter your name and tap **Create and switch**. The top bar shows whose log is active. Each new athlete starts with the built-in programs and an empty log.
+2. If you already logged workouts in the original **Personal profile**, choose **Manage → Profile name → Save name** on that profile to keep using those records under your name.
+3. On a shared device, create a profile for each athlete. Before logging, open **Settings → Athlete profiles** and choose **Switch profile** beside the right name. Each athlete can keep a separate unfinished workout.
+4. On separate phones, each athlete creates their own local profile. To move one, export its backup, create or select the intended profile on the other phone and restore the file there. A shared device’s profile picker is accessible to anyone using that browser. The app does not sign you in or sync between devices.
+5. To remove a named profile, export a backup if needed, choose **Manage → Delete profile**, check the name and confirm. To clear the original profile, switch to it and use **Delete personal data**.
 
 [Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)
 

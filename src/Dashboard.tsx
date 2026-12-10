@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Play,
+  BookOpen,
   CalendarDays,
   Activity,
   Dumbbell,
@@ -143,10 +144,16 @@ export function Dashboard() {
           </p>
           <h1>Training overview</h1>
         </div>
-        <button onClick={() => go("History?calendar")}>
-          <CalendarDays />
-          Calendar
-        </button>
+        <div className="dashboard-actions">
+          <a href="#/Help" className="header-help">
+            <BookOpen aria-hidden="true" />
+            User guide
+          </a>
+          <button onClick={() => go("History?calendar")}>
+            <CalendarDays />
+            Calendar
+          </button>
+        </div>
       </div>
       <div className="hero">
         <div>

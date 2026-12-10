@@ -5,10 +5,22 @@ test("guide walks a phone user from demo to personal and works offline", async (
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
+  const dashboardGuide = page
+    .getByRole("main")
+    .getByRole("link", { name: "User guide", exact: true });
+  await expect(dashboardGuide).toBeInViewport();
+  await dashboardGuide.click();
+  await expect(
+    page.getByRole("heading", { name: "Help & user guide" }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Dashboard" })
+    .click();
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page
     .getByRole("dialog")
-    .getByRole("link", { name: "Help", exact: true })
+    .getByRole("link", { name: "User guide", exact: true })
     .click();
   const guide = page.locator("main");
   await expect(
@@ -19,7 +31,10 @@ test("guide walks a phone user from demo to personal and works offline", async (
   await expect(
     page.getByRole("button", { name: "Personal profile" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Open user guide" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "User guide" })
+    .click();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload();
@@ -32,7 +47,10 @@ test("guide walks a phone user from demo to personal and works offline", async (
   await expect(
     page.getByRole("button", { name: "Create program" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Open user guide" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "User guide" })
+    .click();
   await search.fill("discard draft");
   await expect(
     guide.getByText("Delete the right thing or recover a mistake"),

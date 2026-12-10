@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — User guide navigation
+
+Added a labeled User guide link next to Calendar on the dashboard and in the header on other screens. Mobile and desktop navigation use the same label.
+
 ## 0.3.0 — Athlete profiles
 
 Create, rename, switch and remove local athlete profiles. The original personal profile keeps its existing records. Backups identify the athlete and restore into the selected profile.

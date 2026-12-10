@@ -90,7 +90,7 @@ function App() {
       onClick={() => menu(false)}
     >
       <I />
-      {n}
+      {n === "Help" ? "User guide" : n}
     </a>
   ));
   const body =
@@ -161,14 +161,15 @@ function App() {
             <PanelLeft /> <i>/</i> {route}
           </span>
           <div>
-            <a
-              className="header-help"
-              href="#/Help"
-              aria-label="Open user guide"
-              title="Help & user guide"
-            >
-              <CircleHelp />
-            </a>
+            {route !== "Dashboard" && (
+              <a
+                className="header-help"
+                href="#/Help"
+                title="Help & user guide"
+              >
+                <CircleHelp aria-hidden="true" /> User guide
+              </a>
+            )}
             <button
               className="theme"
               aria-label="Toggle theme"

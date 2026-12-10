@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — In-app user guide
+
+Added searchable offline Help with guided setup, program creation, workout logging, deletion and backup instructions.
+
 ## 0.2.0 — Nutrition and supplements
 
 Added a portion-based meal diary, daily nutrition targets, reusable food entries, daily supplement routines and dated intake logs. Schema 3 upgrades existing profiles and backups.

@@ -22,6 +22,7 @@ import {
   UserRound,
   Sun,
   Moon,
+  CircleHelp,
 } from "lucide-react";
 import { Provider, useApp } from "./store";
 import { Dashboard } from "./Dashboard";
@@ -33,6 +34,7 @@ import { Tracking } from "./Tracking";
 import { Nutrition } from "./NutritionPage";
 import { Supplements } from "./Supplements";
 import { Tools } from "./Tools";
+import { Help } from "./Help";
 import { Settings } from "./Settings";
 import { go, Modal } from "./ui";
 import "./style.css";
@@ -51,6 +53,7 @@ const nav = [
   ["Training Tools", Calculator],
   ["Coach", ClipboardList],
   ["Settings", SettingsIcon],
+  ["Help", CircleHelp],
 ] as const;
 function path() {
   try {
@@ -111,6 +114,8 @@ function App() {
       <Supplements />
     ) : route === "Training Tools" ? (
       <Tools />
+    ) : route === "Help" ? (
+      <Help />
     ) : route === "Settings" ? (
       <Settings />
     ) : (
@@ -156,6 +161,14 @@ function App() {
             <PanelLeft /> <i>/</i> {route}
           </span>
           <div>
+            <a
+              className="header-help"
+              href="#/Help"
+              aria-label="Open user guide"
+              title="Help & user guide"
+            >
+              <CircleHelp />
+            </a>
             <button
               className="theme"
               aria-label="Toggle theme"

@@ -8,7 +8,7 @@ test("three local athletes have independent data and drafts across rename, reloa
     page
       .locator(".listrow")
       .filter({ has: page.getByText(name, { exact: true }) });
-  await page.getByRole("button", { name: "Use personal profile" }).click();
+
   await page.goto("./#/Workout");
   await page.getByRole("button", { name: "Start workout" }).click();
   await page

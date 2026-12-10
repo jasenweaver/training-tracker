@@ -4,7 +4,9 @@ test("personal sessions persist independently, survive offline reload, update an
   context,
 }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Demo mode" }).click();
+  await page.goto("./#/Programs");
+  await page.getByRole("button", { name: "Set active" }).first().click();
+  await page.goto("./#/Dashboard");
   await page
     .getByRole("button", { name: "Start workout", exact: true })
     .click();
@@ -73,7 +75,7 @@ test("records recovery, body and cardio; calculates a loaded bar", async ({
   page,
 }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Demo mode" }).click();
+
   for (const [route, start, field, val] of [
     ["Recovery", "Check in", "Sleep hours h", "7.5"],
     ["Body Metrics", "Add entry", "Weight lb", "190"],
@@ -97,7 +99,7 @@ test("mobile navigation, personal isolation, theme and all routes", async ({
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("dialog").getByRole("link", { name: "History" }).click();
   await expect(page.getByText(/saved sessions/)).toBeVisible();
-  await page.getByRole("button", { name: "Demo mode" }).click();
+
   await expect(page.getByText("0 saved sessions")).toBeVisible();
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -127,14 +129,12 @@ test("mobile navigation, personal isolation, theme and all routes", async ({
 
 test("program file transfers between isolated profiles", async ({ page }) => {
   await page.goto("./#/Programs");
-  const card = page
-    .locator("article")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Return to Training",
-        exact: true,
-      }),
-    });
+  const card = page.locator("article").filter({
+    has: page.getByRole("heading", {
+      name: "Return to Training",
+      exact: true,
+    }),
+  });
   await card.getByRole("button", { name: "Duplicate" }).click();
   await page.getByLabel("Program name").fill("Shared hypertrophy");
   await page.getByRole("button", { name: "Save program" }).click();
@@ -145,7 +145,14 @@ test("program file transfers between isolated profiles", async ({ page }) => {
     .getByRole("button", { name: "Export JSON" })
     .click();
   const file = await (await exported).path();
-  await page.getByRole("button", { name: "Demo mode" }).click();
+  await page.goto("./#/Dashboard");
+  await page.getByRole("link", { name: "Create profile" }).click();
+  await page.getByLabel("Profile name").fill("Second athlete");
+  await page.getByRole("button", { name: "Create and switch" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No program selected" }),
+  ).toBeVisible();
+  await page.goto("./#/Programs");
   await expect(
     page.getByRole("heading", { name: "Shared hypertrophy" }),
   ).toHaveCount(0);
@@ -157,6 +164,12 @@ test("program file transfers between isolated profiles", async ({ page }) => {
 });
 test("calendar, historical edit and confirmed deletion", async ({ page }) => {
   await page.goto("./");
+  await page.goto("./#/Workout");
+  await page.getByRole("button", { name: "Start workout" }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await expect(page.getByText("1 saved sessions")).toBeVisible();
+  await page.goto("./#/Dashboard");
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await expect(page.getByLabel("Month", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "List view" }).click();
@@ -167,6 +180,7 @@ test("calendar, historical edit and confirmed deletion", async ({ page }) => {
   await page
     .getByLabel("Workout notes", { exact: true })
     .fill("Historical edit");
+  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Finish workout" }).click();
   await expect(details).toHaveCount(before);
   await details.first().click();
@@ -177,4 +191,41 @@ test("calendar, historical edit and confirmed deletion", async ({ page }) => {
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete workout" }).click();
   await expect(details).toHaveCount(before - 1);
+});
+
+test("goal and weekly filters leave the schedule blank until explicitly selected", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("./");
+  await expect(
+    page.getByRole("heading", { name: "No program selected" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Create profile" }),
+  ).toBeInViewport();
+  await page.getByRole("button", { name: "Choose a program" }).click();
+  for (const n of [3, 4, 5, 6, 7]) {
+    await page.getByLabel("Days per week").selectOption(String(n));
+    expect(
+      await page.getByRole("button", { name: "Set active" }).count(),
+    ).toBeGreaterThanOrEqual(2);
+  }
+  await page.getByLabel("Training goal").selectOption("General fitness");
+  await page.getByText("Preview weekly split", { exact: true }).click();
+  await expect(page.getByText("Monday · Full Body A")).toBeVisible();
+  await page.getByRole("button", { name: "Set active" }).click();
+  await expect(page.getByRole("status")).toHaveText("Program selected");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Weekly schedule" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear program selection" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Program selection cleared",
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Weekly schedule" }),
+  ).toHaveCount(0);
 });

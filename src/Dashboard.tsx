@@ -86,10 +86,10 @@ function EquipmentArt() {
   );
 }
 export function Dashboard() {
-  const { db, change, mode } = useApp(),
-    p = db.programs.find((p) => p.id === db.active)!,
+  const { db, change, activeAthlete } = useApp(),
+    p = db.programs.find((p) => p.id === db.active),
     dw = (new Date().getDay() + 6) % 7;
-  const idx = [...p.days].sort(
+  const idx = [...(p?.days ?? [])].sort(
       (a, b) => ((a.day - dw + 7) % 7) - ((b.day - dw + 7) % 7),
     )[0],
     recent = [...db.sessions].sort(
@@ -98,7 +98,7 @@ export function Dashboard() {
     week = recent.filter((s) => s.date >= weekStart()),
     latest = recent[0],
     wk = Math.min(
-      p.weeks,
+      p?.weeks ?? 1,
       Math.max(
         1,
         1 + Math.floor((+new Date(today()) - +new Date(db.anchor)) / 604800000),
@@ -145,6 +145,9 @@ export function Dashboard() {
           <h1>Training overview</h1>
         </div>
         <div className="dashboard-actions">
+          <a href="#/Create-profile" className="header-help">
+            Create profile
+          </a>
           <a href="#/Help" className="header-help">
             <BookOpen aria-hidden="true" />
             User guide
@@ -155,51 +158,67 @@ export function Dashboard() {
           </button>
         </div>
       </div>
-      <div className="hero">
-        <div>
-          <span className="tag">
-            <i />
-            {db.draft
-              ? "Session in progress"
-              : idx?.day === dw
-                ? "Scheduled today"
-                : "Next scheduled workout"}
-          </span>
-          <h2>{db.draft?.title || idx?.title || "Unplanned workout"}</h2>
-          <p>
-            {p.name} <span> / </span> Week {wk} of {p.weeks}
-          </p>
-          <div className="heroline">
-            {idx?.items.length || 0} exercises <b>·</b>{" "}
-            {idx?.items.reduce((n, x) => n + x.count, 0) || 0} planned sets{" "}
-            <b>·</b> {idx ? weekdays[idx.day] : "Any day"}
+      {!p && !db.draft ? (
+        <div className="hero">
+          <div>
+            <h2>No program selected</h2>
+            <p>
+              Choose a training goal and weekly split, or create your own
+              program.
+            </p>
+            <button onClick={() => go("Programs")}>Choose a program</button>
           </div>
-          <button
-            onClick={() => {
-              if (!db.draft && idx)
-                change((b) => (b.draft = start(idx, p, wk)));
-              go("Workout");
-            }}
-          >
-            <Play size={15} fill="currentColor" />
-            {db.draft ? "Resume workout" : "Start workout"}
-          </button>
+          <EquipmentArt />
         </div>
-        <EquipmentArt />
-      </div>
-      <div className="weekstrip">
-        {weekdays.map((w, i) => {
-          const day = p.days.find((d) => d.day === i);
-          return (
-            <div key={w} className={i === dw ? "current" : ""}>
-              <b>{w.slice(0, 3)}</b>
-              <span>
-                {day?.title || (i === 5 ? "Optional cardio" : "Recovery")}
-              </span>
+      ) : (
+        <div className="hero">
+          <div>
+            <span className="tag">
+              <i />
+              {db.draft
+                ? "Session in progress"
+                : idx?.day === dw
+                  ? "Scheduled today"
+                  : "Next scheduled workout"}
+            </span>
+            <h2>{db.draft?.title || idx?.title || "Unplanned workout"}</h2>
+            <p>
+              {p
+                ? p.name + " / Week " + wk + " of " + p.weeks
+                : db.draft?.program || "Unplanned workout"}
+            </p>
+            <div className="heroline">
+              {idx?.items.length || 0} exercises <b>·</b>{" "}
+              {idx?.items.reduce((n, x) => n + x.count, 0) || 0} planned sets{" "}
+              <b>·</b> {idx ? weekdays[idx.day] : "Any day"}
             </div>
-          );
-        })}
-      </div>
+            <button
+              onClick={() => {
+                if (!db.draft && idx)
+                  change((b) => (b.draft = start(idx, p, wk)));
+                go("Workout");
+              }}
+            >
+              <Play size={15} fill="currentColor" />
+              {db.draft ? "Resume workout" : "Start workout"}
+            </button>
+          </div>
+          <EquipmentArt />
+        </div>
+      )}
+      {p && (
+        <div className="weekstrip">
+          {weekdays.map((w, i) => {
+            const day = p.days.find((d) => d.day === i);
+            return (
+              <div key={w} className={i === dw ? "current" : ""}>
+                <b>{w.slice(0, 3)}</b>
+                <span>{day?.title || "Recovery"}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {show(blocks[0]) && (
         <>
           <div className="subhead">
@@ -213,8 +232,8 @@ export function Dashboard() {
               [
                 CalendarDays,
                 "Workouts",
-                week.length + " / " + p.days.length,
-                "scheduled sessions",
+                p ? week.length + " / " + p.days.length : week.length,
+                p ? "scheduled sessions" : "logged this week",
               ],
               [
                 Dumbbell,
@@ -355,8 +374,8 @@ export function Dashboard() {
         )}
       </div>
       <footer>
-        {mode === "demo" ? "Demonstration profile" : "Personal profile"} ·{" "}
-        {phaseAt(p, wk)} block
+        {activeAthlete.name}
+        {p && " · " + phaseAt(p, wk) + " block"}
       </footer>
     </section>
   );

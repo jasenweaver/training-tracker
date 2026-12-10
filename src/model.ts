@@ -136,7 +136,7 @@ const gym = z.object({
 });
 const goal = z.object({ id, name: id, target: val, metric: id, deadline: str });
 export const database = z.object({
-  schema: z.literal(3),
+  schema: z.literal(4),
   diary,
   programs: z.array(program),
   active: str,
@@ -251,7 +251,10 @@ export function validate(raw: unknown) {
   for (const rows of [db.sessions, db.programs, db.records, db.goals])
     if (new Set(rows.map((r) => r.id)).size !== rows.length)
       throw Error("Duplicate record IDs");
-  if (db.gym >= db.gyms.length || !db.programs.some((p) => p.id === db.active))
+  if (
+    db.gym >= db.gyms.length ||
+    (db.active !== "" && !db.programs.some((p) => p.id === db.active))
+  )
     throw Error("Invalid profile references");
   if (new Set(db.custom.map((e) => e.name)).size !== db.custom.length)
     throw Error("Duplicate custom exercise names");
@@ -285,13 +288,23 @@ export function migrate(raw: unknown) {
     raw &&
     typeof raw === "object" &&
     "schema" in raw &&
-    (raw.schema === 1 || raw.schema === 2)
-  )
-    return validate({
+    (raw.schema === 1 || raw.schema === 2 || raw.schema === 3)
+  ) {
+    const db = validate({
       ...raw,
       ...(raw.schema === 1 ? { notifications: false } : {}),
-      schema: 3,
-      diary: emptyDiary(),
+      schema: 4,
+      ...(raw.schema < 3 ? { diary: emptyDiary() } : {}),
     });
+    if (
+      db.active === "return" &&
+      !db.draft &&
+      !db.sessions.some(
+        (s) => s.programId === "return" || s.program === "Return to Training",
+      )
+    )
+      db.active = "";
+    return db;
+  }
   return validate(raw);
 }

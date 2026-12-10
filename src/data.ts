@@ -1,13 +1,12 @@
-import { emptyDiary, demoDiary } from "./nutrition";
+import { emptyDiary } from "./nutrition";
 import {
+  migrate,
   type DB,
   type Program,
   type Day,
   type Plan,
   date,
   preset,
-  start,
-  ago,
   today,
 } from "./model";
 export const weekdays = [
@@ -72,7 +71,7 @@ export function programs() {
       "Hack Squat|Romanian Deadlift|Seated Leg Curl|Standing Calf Raise",
     ),
   ];
-  return [
+  const base = [
     template("return", "Return to Training", upper, 12),
     template(
       "beginner",
@@ -121,13 +120,106 @@ export function programs() {
       })),
     ),
   ];
+  const full = base[1].days;
+  const strength = base[5].days;
+  const easy = routine(0, "Easy core & stability", "Dead Bug|Side Plank");
+  easy.items.forEach((item) => {
+    item.count = 1;
+    item.rir = 4;
+  });
+  const balance = routine(
+    0,
+    "Balance & control",
+    "Adductor Rock-Back|Bird Dog",
+  );
+  balance.items.forEach((item) => {
+    item.count = 1;
+    item.rir = 4;
+  });
+  const split = (id: string, name: string, sessions: Day[], slots: number[]) =>
+    template(
+      id,
+      name,
+      sessions.map((s, i) => ({ ...s, day: slots[i] })),
+    );
+  return [
+    ...base,
+    split("push3", "Three-Day Push / Pull / Legs", ppl, [0, 2, 4]),
+    split(
+      "strength3",
+      "Three-Day Barbell Strength",
+      [
+        routine(
+          0,
+          "Squat & press",
+          "Back Squat|Barbell Bench Press|Seated Cable Row",
+        ),
+        routine(
+          0,
+          "Hinge & pull",
+          "Deadlift|Standing Shoulder Press|Lat Pulldown",
+        ),
+        routine(
+          0,
+          "Squat & bench",
+          "Back Squat|Barbell Bench Press|Chest-Supported Row",
+        ),
+      ].map((d) => ({
+        ...d,
+        items: d.items.map((i) => ({
+          ...i,
+          count: 3,
+          low: 4,
+          high: 6,
+          rest: 180,
+        })),
+      })),
+      [0, 2, 4],
+    ),
+    split(
+      "base4",
+      "Full Body & Stability",
+      [full[0], easy, full[1], full[2]],
+      [0, 1, 3, 5],
+    ),
+    split(
+      "power5",
+      "Strength & Accessories",
+      [...strength, ppl[1]],
+      [0, 1, 3, 4, 5],
+    ),
+    split(
+      "fitness5",
+      "Full Body & Movement",
+      [full[0], easy, full[1], balance, full[2]],
+      [0, 1, 2, 4, 5],
+    ),
+    split(
+      "fitness6",
+      "Upper / Lower & Movement",
+      [upper[0], upper[1], easy, upper[2], upper[3], balance],
+      [0, 1, 2, 3, 4, 5],
+    ),
+    split(
+      "daily7",
+      "Daily Full Body & Stability",
+      [full[0], easy, full[1], balance, full[2], easy, balance],
+      [0, 1, 2, 3, 4, 5, 6],
+    ),
+    split(
+      "upper7",
+      "Daily Upper / Lower & Recovery",
+      [upper[0], upper[1], easy, upper[2], upper[3], balance, easy],
+      [0, 1, 2, 3, 4, 5, 6],
+    ),
+  ];
 }
-export function seed(demo = false): DB {
+export function seed(): DB {
   const db: DB = {
-    schema: 3,
-    diary: demo ? demoDiary(today()) : emptyDiary(),
+    schema: 4,
+    diary: emptyDiary(),
     programs: programs(),
-    active: "return",
+    active: "",
     anchor: today(),
     sessions: [],
     draft: null,
@@ -174,83 +266,40 @@ export function seed(demo = false): DB {
       notes: "Review stalled lifts and consider a lighter week if needed.",
     },
   ];
-  if (!demo) return db;
-  db.anchor = ago(83);
-  for (let age = 83; age >= 0; age--) {
-    const stamp = ago(age),
-      w = Math.floor((83 - age) / 7),
-      day = (new Date(stamp + "T12:00").getDay() + 6) % 7,
-      d = upper.find((x) => x.day === day);
-    if (d && age > 0) {
-      const s = start(d, db.programs[0], w + 1);
-      Object.assign(s, {
-        id: "sample-" + stamp,
-        date: stamp,
-        started: +new Date(stamp + "T09:00"),
-        elapsed: (42 + (w % 6)) * 60000,
-        runningSince: null,
-      });
-      s.entries.forEach((e, i) =>
-        e.sets.forEach((v, j) =>
-          Object.assign(v, {
-            done: true,
-            weight:
-              v.kind === "Timed"
-                ? null
-                : Math.max(10, 100 - i * 15 + (w - (w % 2)) * 2.5),
-            reps: v.kind === "Timed" ? 30 : 8 + (w % 3) + j,
-            rir: 3,
-            rpe: 7,
-          }),
-        ),
-      );
-      db.sessions.push(s);
-    }
-    if (age % 2 === 0)
-      db.records.push({
-        kind: "Recovery",
-        date: stamp,
-        id: "r" + stamp,
-        sessionId: "",
-        values: {
-          Energy: 3 + (w % 3),
-          "Sleep quality": 4,
-          Soreness: 2,
-          Stress: 2,
-          "Sleep hours": 7 + (age % 3) / 2,
-        },
-        note: "",
-      });
-    if (day === 0)
-      db.records.push({
-        id: "b" + stamp,
-        kind: "Body Metrics",
-        date: stamp,
-        sessionId: "",
-        values: { Weight: 184 - w * 0.35 + Math.sin(w), Waist: 34 - w * 0.08 },
-        note: "",
-      });
-    if (day === 5)
-      db.records.push({
-        kind: "Cardio",
-        id: "c" + stamp,
-        date: stamp,
-        sessionId: "",
-        values: { Duration: 32 - w * 0.2, Distance: 3 },
-        note: "Running",
-      });
-  }
-  db.goals.push({
-    id: "freq",
-    name: "Four sessions per week",
-    metric: "Weekly workouts",
-    target: 4,
-    deadline: "",
-  });
   return db;
 }
 export function weekStart() {
   const d = new Date();
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return date(d);
+}
+
+export const programGoals: Record<string, string[]> = {
+  return: ["Return to training"],
+  beginner: ["General fitness", "Return to training"],
+  upper: ["Build muscle"],
+  five: ["Build muscle"],
+  ppl: ["Build muscle"],
+  strength: ["Build strength"],
+  push3: ["Build muscle"],
+  strength3: ["Build strength"],
+  base4: ["General fitness", "Return to training"],
+  power5: ["Build strength", "Build muscle"],
+  fitness5: ["General fitness"],
+  fitness6: ["General fitness", "Build muscle"],
+  daily7: ["General fitness"],
+  upper7: ["Build muscle"],
+};
+export function restoreProfile(raw: unknown): DB {
+  const db = migrate(raw);
+  if (raw && typeof raw === "object" && "schema" in raw && raw.schema !== 4) {
+    const ids = new Set(db.programs.map((p) => p.id));
+    db.programs.push(...programs().filter((p) => !ids.has(p.id)));
+  }
+  return db;
+}
+export function customProgram(): Program {
+  return template(crypto.randomUUID(), "New program", [
+    { day: 0, title: "Workout A", items: [] },
+  ]);
 }

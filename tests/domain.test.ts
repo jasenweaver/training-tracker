@@ -1,5 +1,6 @@
+import { sampleProfile } from "./fixtures";
 import { describe, it, expect } from "vitest";
-import { seed } from "../src/data";
+import { seed, restoreProfile } from "../src/data";
 import { library } from "../src/catalog";
 import { validate, migrate, start } from "../src/model";
 import {
@@ -14,7 +15,7 @@ import {
   records,
   sets,
 } from "../src/domain";
-const db = seed(true),
+const db = sampleProfile(),
   s = db.sessions[0],
   e = s.entries[0];
 describe("training calculations", () => {
@@ -96,7 +97,7 @@ describe("profiles and snapshots", () => {
         for (const e of d.items)
           expect(library.some((x) => x.name === e.name)).toBe(true);
   });
-  it("isolates demonstration and personal profiles", () => {
+  it("starts with an empty personal log", () => {
     expect(seed().sessions.length).toBe(0);
     expect(db.sessions.length).toBeGreaterThan(40);
     expect(seed().records).toEqual([]);
@@ -112,11 +113,37 @@ describe("profiles and snapshots", () => {
   it("round trips versioned profiles", () =>
     expect(validate(JSON.parse(JSON.stringify(db)))).toEqual(db));
   it("migrates version 1 and rejects unknown schema", () => {
-    expect(migrate({ ...db, schema: 1 }).schema).toBe(3);
+    expect(migrate({ ...db, schema: 1 }).schema).toBe(4);
     expect(() => migrate({ ...db, schema: 50 })).toThrow();
   });
   it("rejects duplicates and broken references", () => {
     expect(() => validate({ ...db, sessions: [s, s] })).toThrow();
     expect(() => validate({ ...db, active: "unknown" })).toThrow();
   });
+});
+
+it("upgrades the unused default while preserving active training and edited programs", () => {
+  const old = {
+    ...seed(),
+    schema: 3,
+    active: "return",
+    programs: seed().programs.slice(0, 6),
+  };
+  old.programs[0].name = "Edited routine";
+  const upgraded = restoreProfile(old);
+  expect(upgraded.active).toBe("");
+  expect(upgraded.programs).toHaveLength(14);
+  expect(upgraded.programs[0].name).toBe("Edited routine");
+  expect(restoreProfile({ ...old, active: "strength" }).active).toBe(
+    "strength",
+  );
+  expect(
+    restoreProfile({
+      ...old,
+      sessions: [start(old.programs[0].days[0], old.programs[0])],
+    }).active,
+  ).toBe("return");
+  expect(restoreProfile({ ...upgraded, active: "return" }).active).toBe(
+    "return",
+  );
 });

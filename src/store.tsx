@@ -7,10 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import { get, update } from "idb-keyval";
-import { migrate, type DB } from "./model";
-import { seed } from "./data";
-import { demoDiary } from "./nutrition";
-import { today } from "./model";
+import { type DB } from "./model";
+import { seed, restoreProfile } from "./data";
 import { library } from "./catalog";
 import {
   athletes,
@@ -19,13 +17,11 @@ import {
   dataKey,
   type Athlete,
 } from "./profiles";
-type Change = (fn: (db: DB) => void) => void;
-type Mode = "demo" | "personal";
+type Change = (fn: (db: DB) => void, onSaved?: () => void) => void;
+
 const Context = createContext<null | {
   db: DB;
   change: Change;
-  mode: Mode;
-  switchMode: (m: Mode) => void;
   notice: (s: string) => void;
   profiles: Athlete[];
   activeAthlete: Athlete;
@@ -33,10 +29,7 @@ const Context = createContext<null | {
   manageProfile: (action: Parameters<typeof manageAthlete>[0]) => Promise<void>;
 }>(null);
 export function Provider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<Mode>(() =>
-      localStorage.getItem("tt-mode") === "personal" ? "personal" : "demo",
-    ),
-    [athleteId, setAthleteId] = useState(
+  const [athleteId, setAthleteId] = useState(
       () => localStorage.getItem("tt-personal-id") || originalAthlete.id,
     ),
     [profiles, setProfiles] = useState<Athlete[]>([originalAthlete]),
@@ -46,7 +39,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const ref = useRef<DB | null>(null),
     queue = useRef(Promise.resolve()),
     revision = useRef(0);
-  const key = dataKey(mode === "demo" ? "demo" : athleteId);
+  const key = dataKey(athleteId);
   const loadedKey = useRef("");
   const activeAthlete =
     profiles.find((p) => p.id === athleteId) ?? originalAthlete;
@@ -65,20 +58,20 @@ export function Provider({ children }: { children: ReactNode }) {
 
       await update(key, (old) => {
         if (!old) {
-          if (mode === "personal" && athleteId !== originalAthlete.id)
+          if (athleteId !== originalAthlete.id)
             throw Error("Profile unavailable");
-          return { revision: 0, data: seed(mode === "demo") };
+          return { revision: 0, data: seed() };
         }
         const stored = old.data ?? old;
-        if (stored.schema === 3) return old;
-        const data = migrate(stored);
-        if (mode === "demo") data.diary = demoDiary(today());
+        if (stored.schema === 4) return old;
+        const data = restoreProfile(stored);
+
         return { revision: (old.revision ?? 0) + 1, data };
       });
       const row = await get(key);
       if (alive) {
         loadedKey.current = key;
-        ref.current = migrate(row.data ?? row);
+        ref.current = restoreProfile(row.data ?? row);
         revision.current = row.revision ?? 0;
         setDb(ref.current);
       }
@@ -91,14 +84,14 @@ export function Provider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [mode, athleteId, key]);
+  }, [athleteId, key]);
   useEffect(() => {
     if (msg) {
       const t = setTimeout(() => notice(""), 4500);
       return () => clearTimeout(t);
     }
   }, [msg]);
-  const change: Change = (fn) => {
+  const change: Change = (fn, onSaved) => {
     if (!ref.current || failure || loadedKey.current !== key) return;
     const next = structuredClone(ref.current);
     fn(next);
@@ -113,6 +106,7 @@ export function Provider({ children }: { children: ReactNode }) {
           return { revision: rev + 1, data: next };
         }),
       )
+      .then(() => onSaved?.())
       .catch(() =>
         fail(
           "Storage changed in another tab or could not be saved. Reload before continuing.",
@@ -120,14 +114,13 @@ export function Provider({ children }: { children: ReactNode }) {
       );
   };
   function useProfile(id: string) {
-    if (mode === "personal" && id === athleteId) return;
+    if (id === athleteId) return;
     localStorage.setItem("tt-personal-id", id);
-    localStorage.setItem("tt-mode", "personal");
+
     ref.current = null;
     loadedKey.current = "";
     setDb(null);
     setAthleteId(id);
-    setMode("personal");
   }
   async function manageProfile(action: Parameters<typeof manageAthlete>[0]) {
     await queue.current;
@@ -136,11 +129,7 @@ export function Provider({ children }: { children: ReactNode }) {
     localStorage.setItem("tt-directory-change", crypto.randomUUID());
     if (action.type === "create") useProfile(action.id);
     if (action.type === "remove" && athleteId === action.id) {
-      if (mode === "personal") useProfile(originalAthlete.id);
-      else {
-        localStorage.setItem("tt-personal-id", originalAthlete.id);
-        setAthleteId(originalAthlete.id);
-      }
+      useProfile(originalAthlete.id);
     }
   }
   useEffect(() => {
@@ -170,13 +159,6 @@ export function Provider({ children }: { children: ReactNode }) {
       removeEventListener("storage", changed);
     };
   }, [athleteId]);
-  const switchMode = (m: Mode) => {
-    if (m === mode) return;
-    localStorage.setItem("tt-mode", m);
-    setDb(null);
-    ref.current = null;
-    setMode(m);
-  };
   if (failure)
     return (
       <main>
@@ -190,8 +172,6 @@ export function Provider({ children }: { children: ReactNode }) {
       value={{
         db,
         change,
-        mode,
-        switchMode,
         notice,
         profiles,
         activeAthlete,

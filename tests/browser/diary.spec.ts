@@ -5,7 +5,7 @@ test("mobile diary, scaled totals, routine snapshots, profile isolation and offl
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
-  await page.getByRole("button", { name: "Demo mode" }).click();
+
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page
     .getByRole("dialog")
@@ -34,7 +34,14 @@ test("mobile diary, scaled totals, routine snapshots, profile isolation and offl
   await expect(page.getByText(/Taken · .*2 serving/)).toBeVisible();
   await page.goto("./#/Nutrition");
   await expect(page.getByText("Test yogurt")).toBeVisible();
-  await page.getByRole("button", { name: "Personal profile" }).click();
+  await page.goto("./#/Dashboard");
+  await page.getByRole("link", { name: "Create profile" }).click();
+  await page.getByLabel("Profile name").fill("Second athlete");
+  await page.getByRole("button", { name: "Create and switch" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No program selected" }),
+  ).toBeVisible();
+  await page.goto("./#/Nutrition");
   await expect(page.getByText("Test yogurt")).toHaveCount(0);
-  await expect(page.getByText("Chicken and rice bowl")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Log food" })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("guide walks a phone user from demo to personal and works offline", async ({
+test("guide walks a phone user through initial setup and works offline", async ({
   page,
   context,
 }) => {
@@ -27,7 +27,7 @@ test("guide walks a phone user from demo to personal and works offline", async (
     guide.getByRole("heading", { name: "Help & user guide" }),
   ).toBeVisible();
   await guide.getByRole("link", { name: "Open Settings" }).click();
-  await page.getByRole("button", { name: "Use personal profile" }).click();
+
   await expect(
     page.getByRole("button", { name: "Personal profile" }),
   ).toBeVisible();

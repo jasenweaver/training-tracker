@@ -7,4 +7,4 @@
 - Muscle diagrams group major surface regions. Secondary muscle counts are estimates. Mobility and cardio entries have basic movement guidance. The library does not provide exercise videos.
 - Body photographs, automated missed-session reconciliation and advanced block-to-block comparisons are outside this candidate. Measurement trend averages use the last seven observed entries.
 - Background timers, audio and notifications depend on device permissions and browser scheduling. An iPhone may suspend the app. Timestamps retain elapsed time on return. Physical iPhone installation and background notification delivery require device verification.
-- The demo and actual records use separate IndexedDB keys on one origin. There is no account authentication, cloud sync or remote coaching service.
+- Athlete profiles use separate IndexedDB keys on one origin. There is no account authentication, cloud sync or remote coaching service.

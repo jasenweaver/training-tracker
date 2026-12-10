@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Removed demonstration mode and the automatic program assignment. Added dashboard profile creation and goal and schedule filters for 14 editable programs.
+
 ## 0.3.1 — User guide navigation
 
 Added a labeled User guide link next to Calendar on the dashboard and in the header on other screens. Mobile and desktop navigation use the same label.

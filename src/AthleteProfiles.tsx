@@ -3,9 +3,11 @@ import { useApp } from "./store";
 import { originalAthlete, type Athlete } from "./profiles";
 import { uid } from "./model";
 import { Field, Modal } from "./ui";
-export function AthleteProfiles() {
-  const { profiles, activeAthlete, mode, useProfile, manageProfile } = useApp();
-  const [editor, setEditor] = useState<Athlete | null>(null),
+export function AthleteProfiles({ create = false }: { create?: boolean }) {
+  const { profiles, activeAthlete, useProfile, manageProfile } = useApp();
+  const [editor, setEditor] = useState<Athlete | null>(
+      create ? { id: "", name: "" } : null,
+    ),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const begin = (p: Athlete) => {
@@ -18,6 +20,7 @@ export function AthleteProfiles() {
     setError("");
     try {
       await manageProfile(action);
+      if (create && action.type === "create") location.hash = "/Dashboard";
       setEditor(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save the profile.");
@@ -41,12 +44,10 @@ export function AthleteProfiles() {
         <div key={p.id} className="listrow">
           <div>
             <strong>{p.name}</strong>
-            {mode === "personal" && p.id === activeAthlete.id && (
-              <small>Active profile</small>
-            )}
+            {p.id === activeAthlete.id && <small>Active profile</small>}
           </div>
           <div className="diary-actions">
-            {(mode === "demo" || p.id !== activeAthlete.id) && (
+            {p.id !== activeAthlete.id && (
               <button onClick={() => useProfile(p.id)}>Switch profile</button>
             )}
             <button onClick={() => begin(p)}>Manage</button>

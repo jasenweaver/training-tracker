@@ -1,13 +1,13 @@
 import { AthleteProfiles } from "./AthleteProfiles";
 import { useState } from "react";
 import { useApp } from "./store";
-import { seed } from "./data";
+import { seed, restoreProfile } from "./data";
 import { blocks, goalValue } from "./Dashboard";
-import { migrate, uid } from "./model";
+import { uid } from "./model";
 import { volume, sets, records } from "./domain";
 import { Field, download, csv, readFile } from "./ui";
 export function Settings() {
-  const { db, mode, switchMode, change, notice, activeAthlete } = useApp(),
+  const { db, change, notice, activeAthlete } = useApp(),
     [goal, setGoal] = useState(""),
     [metric, setMetric] = useState("Weekly workouts"),
     [target, setTarget] = useState(""),
@@ -20,34 +20,25 @@ export function Settings() {
       <article>
         <h2>Training profile</h2>
         <p>
-          {mode === "demo"
-            ? "You are exploring synthetic demonstration records."
-            : activeAthlete.name + " is active."}{" "}
-          Each profile is stored separately in this browser.
+          {activeAthlete.name} is active. Each profile is stored separately in
+          this browser.
         </p>
         <div className="toolbar">
-          <button
-            onClick={() => switchMode(mode === "demo" ? "personal" : "demo")}
-          >
-            {mode === "demo" ? "Use personal profile" : "Explore demonstration"}
-          </button>
           <button
             onClick={() => {
               if (
                 confirm(
-                  mode === "demo"
-                    ? "Reset all demonstration data?"
-                    : "Reset all records and preferences for " +
-                        activeAthlete.name +
-                        "?",
+                  "Reset all records and preferences for " +
+                    activeAthlete.name +
+                    "?",
                 )
               ) {
-                change((b) => Object.assign(b, seed(mode === "demo")));
+                change((b) => Object.assign(b, seed()));
                 notice("Profile reset");
               }
             }}
           >
-            {mode === "demo" ? "Reset demonstration" : "Delete personal data"}
+            Delete personal data
           </button>
         </div>
       </article>
@@ -310,14 +301,12 @@ export function Settings() {
             onClick={() =>
               download(
                 "training-tracker-" +
-                  (mode === "demo"
-                    ? "demo"
-                    : activeAthlete.name.replace(/[^a-zA-Z0-9_-]+/g, "-")) +
+                  activeAthlete.name.replace(/[^a-zA-Z0-9_-]+/g, "-") +
                   ".json",
                 {
                   format: "training-tracker-backup",
-                  profile: mode,
-                  profileName: mode === "demo" ? "Demo" : activeAthlete.name,
+                  profile: "personal",
+                  profileName: activeAthlete.name,
                   data: db,
                 },
               )
@@ -337,14 +326,14 @@ export function Settings() {
                   const raw = await readFile(file);
                   if (
                     raw.format !== "training-tracker-backup" ||
-                    raw.profile !== mode
+                    raw.profile !== "personal"
                   )
                     throw Error();
-                  const restored = migrate(raw.data);
+                  const restored = restoreProfile(raw.data);
                   if (
                     confirm(
                       "Replace all training data in " +
-                        (mode === "demo" ? "Demo" : activeAthlete.name) +
+                        activeAthlete.name +
                         " with " +
                         (typeof raw.profileName === "string"
                           ? raw.profileName.slice(0, 40) + "’s backup"

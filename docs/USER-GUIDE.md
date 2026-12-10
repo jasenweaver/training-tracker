@@ -1,13 +1,13 @@
 # Training Tracker user guide
 
-## Start here: leave demo mode and log your first workout
+## Start here: create a profile and choose a program
 
-1. Open **Settings**. On a phone, tap **More → Settings**. Under **Training profile**, tap **Use personal profile**. The top bar now shows your personal profile name. If you already see that label, you’re ready to log your training.
-2. In **Settings**, choose your **Weight units**. Open **Programs** and look for **Active program**. You can start with the built-in **Return to Training** program immediately. To use another program, find its card and tap **Set active**.
+1. Tap **Create profile** at the top of the dashboard, enter your name, then tap **Create and switch**. Your name appears in the top bar. Tap it any time to switch athletes or manage a profile.
+2. Tap **Choose a program**. Filter by **Training goal** and **Days per week**, then open **Preview weekly split** to see each session. Tap **Set active** only when you have chosen. To start over, tap **Clear program selection** above the filters. Your past workouts stay in History.
 3. Open **Workout**. Under **Workout template**, select the session you want, such as **Upper Body A**, then tap **Start workout**. The dashboard also offers a shortcut to its displayed session.
 4. For your first set, enter the weight you actually used and your reps. For example, if you lifted 50 lb for 10 reps, enter **50** and **10**. Tap the check mark in **Done**. The recorded set starts the exercise’s rest timer.
 5. When you’re finished, tap **Finish workout**. Look in **History → Details** to see exactly what you saved. On your next visit, the logger shows previous completed performance for that exercise.
-6. To keep a copy, open **Settings → Export backup** and save the JSON file. Demo and personal profiles have separate logs. Switching back to **Explore demonstration** lets you practice without changing your personal records.
+6. To keep a copy, open **Settings → Export backup** and save the JSON file.
 
 [Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)
 
@@ -80,8 +80,8 @@
 
 ### Reset a whole profile
 
-1. For disposable practice data, switch to demo and choose **Settings → Reset demonstration**. Confirm to regenerate the samples.
-2. For a full personal reset, first use **Settings → Export backup** and save the file. In the personal profile, **Delete personal data** resets all its records, programs and preferences after confirmation. To leave demo mode, use **Use personal profile**.
+1. To stop following a program, open **Programs → Clear program selection**. This leaves your profile and training records intact.
+2. For a full personal reset, first use **Settings → Export backup** and save the file. In the personal profile, **Delete personal data** resets all its records, programs and preferences after confirmation.
 3. To recover a deleted record from an earlier backup, restore that backup into its matching profile. Restore replaces the entire profile, including newer edits. Export the current profile first if you need a copy.
 
 [Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)
@@ -157,6 +157,6 @@
 2. To move devices, transfer the backup file, open Training Tracker on the new device and select the matching profile type. Tap **Restore backup**, choose the file and confirm replacement. Use **History** and the diaries to verify the entries. Restore requires a full profile backup; program files go through **Import program**.
 3. Choose **Workout CSV** for set-level rows or **Summary CSV** for workout totals. These are spreadsheet exports. Use the JSON backup to restore.
 4. On iPhone, open the site in Safari, tap **Share → Add to Home Screen → Add**, then open the installed app once online to cache it. Log workouts and read this guide offline from that same app. Back up from the browser or installed app where you actually record workouts.
-5. If the app looks empty, check **Personal profile** versus **Demo mode**, the device and browser, and any date or exercise filters. If storage changed in another tab, reload to use the saved profile. If you see an older version, close all tracker tabs and the installed app, then reopen online.
+5. If the app looks empty, check your profile name, the device and browser, and any date or exercise filters. If storage changed in another tab, reload to use the saved profile. If you see an older version, close all tracker tabs and the installed app, then reopen online.
 
 [Open Settings](https://jasenweaver.github.io/training-tracker/#/Settings)

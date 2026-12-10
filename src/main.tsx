@@ -18,13 +18,13 @@ import {
   Menu,
   PanelLeft,
   ArrowRight,
-  FlaskConical,
   UserRound,
   Sun,
   Moon,
   CircleHelp,
 } from "lucide-react";
 import { Provider, useApp } from "./store";
+import { AthleteProfiles } from "./AthleteProfiles";
 import { Dashboard } from "./Dashboard";
 import { Workout } from "./Workout";
 import { Programs } from "./Programs";
@@ -52,6 +52,7 @@ const nav = [
   ["Supplements", Pill],
   ["Training Tools", Calculator],
   ["Coach", ClipboardList],
+  ["Profiles", UserRound],
   ["Settings", SettingsIcon],
   ["Help", CircleHelp],
 ] as const;
@@ -66,7 +67,7 @@ function path() {
   }
 }
 function App() {
-  const { db, change, mode, switchMode, activeAthlete } = useApp(),
+  const { db, change, activeAthlete } = useApp(),
     [route, page] = useState(path),
     [more, menu] = useState(false);
   useEffect(() => {
@@ -116,6 +117,11 @@ function App() {
       <Tools />
     ) : route === "Help" ? (
       <Help />
+    ) : route === "Profiles" || route === "Create-profile" ? (
+      <section>
+        <h1>Profiles</h1>
+        <AthleteProfiles key={route} create={route === "Create-profile"} />
+      </section>
     ) : route === "Settings" ? (
       <Settings />
     ) : (
@@ -150,7 +156,7 @@ function App() {
         <div className="profile">
           <UserRound />
           <div>
-            {mode === "demo" ? "Demo profile" : activeAthlete.name}
+            {activeAthlete.name}
             <small>Local workspace</small>
           </div>
         </div>
@@ -179,21 +185,14 @@ function App() {
             >
               {db.theme === "dark" ? <Sun /> : <Moon />}
             </button>
-            <button
-              className="mode"
-              onClick={() => switchMode(mode === "demo" ? "personal" : "demo")}
-            >
-              {mode === "demo" ? <FlaskConical /> : <UserRound />}
-              <span>{mode === "demo" ? "Demo mode" : activeAthlete.name}</span>
+            <button className="mode" onClick={() => go("Profiles")}>
+              <UserRound />
+              <span>{activeAthlete.name}</span>
               <ArrowRight />
             </button>
           </div>
         </header>
-        <main
-          id="main"
-          tabIndex={-1}
-          key={mode === "demo" ? "demo" : activeAthlete.id}
-        >
+        <main id="main" tabIndex={-1} key={activeAthlete.id}>
           {body}
         </main>
       </div>

@@ -43,7 +43,7 @@ export async function manageAthlete(action: Action): Promise<Athlete[]> {
       if (action.type === "create") {
         if (exists) throw Error("Profile already exists.");
         next = [...list, { id: action.id, name }];
-        store.add({ revision: 0, data: seed(false) }, dataKey(action.id));
+        store.add({ revision: 0, data: seed() }, dataKey(action.id));
       } else next = list.map((p) => (p.id === action.id ? { ...p, name } : p));
     }
     store.put(next, directory);

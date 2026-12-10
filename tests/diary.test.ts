@@ -1,6 +1,6 @@
+import { sampleProfile } from "./fixtures";
 import { expect, it } from "vitest";
 import { demoDiary, totals, emptyDiary, diary } from "../src/nutrition";
-import { seed } from "../src/data";
 import { migrate } from "../src/model";
 it("scales servings and distinguishes missing macro input from zero", () => {
   const f = demoDiary("2026-12-09").foods[0];
@@ -15,7 +15,7 @@ it("scales servings and distinguishes missing macro input from zero", () => {
   ).toEqual({ value: 30, missing: 1 });
 });
 it("upgrades an old personal backup without changing training history", () => {
-  const original = seed(true);
+  const original = sampleProfile();
   const { diary: old, ...legacy } = original;
   expect(old.foods.length).toBeGreaterThan(0);
   const updated = migrate({ ...legacy, schema: 2 });

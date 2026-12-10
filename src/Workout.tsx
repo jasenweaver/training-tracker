@@ -1,3 +1,4 @@
+import { customProgram } from "./data";
 import { weekAt, ago } from "./model";
 import { useEffect, useState } from "react";
 import {
@@ -35,7 +36,7 @@ import { Field, fmt, go, Modal } from "./ui";
 export function Workout() {
   const { db, change, notice } = useApp(),
     all = useExercises(),
-    p = db.programs.find((p) => p.id === db.active)!,
+    p = db.programs.find((p) => p.id === db.active),
     s = db.draft;
   const [day, setDay] = useState(0),
     [picker, pick] = useState<number | null>(null),
@@ -93,10 +94,19 @@ export function Workout() {
         <h1>Workout</h1>
         <article>
           <h2>Start a session</h2>
-          <p>{p.name}</p>
+          <p>{p?.name || "No program selected"}</p>
+          {!p && (
+            <p>
+              <a href="#/Programs">Choose a program</a> or log an unplanned
+              workout.
+            </p>
+          )}
           <Field label="Workout template">
-            <select value={day} onChange={(e) => setDay(+e.target.value)}>
-              {p.days.map((d, i) => (
+            <select
+              value={p ? day : -1}
+              onChange={(e) => setDay(+e.target.value)}
+            >
+              {p?.days.map((d, i) => (
                 <option key={i} value={i}>
                   {d.title}
                 </option>
@@ -109,7 +119,7 @@ export function Workout() {
             onClick={() =>
               change((b) => {
                 b.draft = start(
-                  p.days[day] || {
+                  p?.days[day] || {
                     title: "Unplanned workout",
                     day: 0,
                     items: [],
@@ -523,7 +533,7 @@ export function Workout() {
               ev.preventDefault();
               change((b) => {
                 b.programs.push({
-                  ...p,
+                  ...customProgram(),
                   id: uid(),
                   name: saveName,
                   days: [

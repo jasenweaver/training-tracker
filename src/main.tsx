@@ -1,0 +1,197 @@
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  LayoutDashboard,
+  Dumbbell,
+  CalendarRange,
+  LibraryBig,
+  ChartNoAxesCombined,
+  HeartPulse,
+  Ruler,
+  Footprints,
+  History as HistoryIcon,
+  Calculator,
+  ClipboardList,
+  Settings as SettingsIcon,
+  Menu,
+  PanelLeft,
+  ArrowRight,
+  FlaskConical,
+  UserRound,
+  Sun,
+  Moon,
+} from "lucide-react";
+import { Provider, useApp } from "./store";
+import { Dashboard } from "./Dashboard";
+import { Workout } from "./Workout";
+import { Programs } from "./Programs";
+import { Exercises } from "./Exercises";
+import { Analytics, History } from "./Review";
+import { Tracking } from "./Tracking";
+import { Tools } from "./Tools";
+import { Settings } from "./Settings";
+import { go, Modal } from "./ui";
+import "./style.css";
+const nav = [
+  ["Dashboard", LayoutDashboard],
+  ["Workout", Dumbbell],
+  ["Programs", CalendarRange],
+  ["Exercises", LibraryBig],
+  ["Analytics", ChartNoAxesCombined],
+  ["Recovery", HeartPulse],
+  ["Body Metrics", Ruler],
+  ["Cardio", Footprints],
+  ["History", HistoryIcon],
+  ["Training Tools", Calculator],
+  ["Coach", ClipboardList],
+  ["Settings", SettingsIcon],
+] as const;
+function path() {
+  try {
+    return (
+      decodeURIComponent(location.hash.replace(/^#\/?/, "").split("?")[0]) ||
+      "Dashboard"
+    );
+  } catch {
+    return "Dashboard";
+  }
+}
+function App() {
+  const { db, change, mode, switchMode } = useApp(),
+    [route, page] = useState(path),
+    [more, menu] = useState(false);
+  useEffect(() => {
+    const f = () => {
+      page(path());
+      menu(false);
+      window.scrollTo(0, 0);
+    };
+    addEventListener("hashchange", f);
+    return () => removeEventListener("hashchange", f);
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = db.theme;
+    document.title = route + " · Training Tracker";
+  }, [db.theme, route]);
+  const links = nav.map(([n, I]) => (
+    <a
+      key={n}
+      href={"#/" + n}
+      aria-current={route === n ? "page" : undefined}
+      onClick={() => menu(false)}
+    >
+      <I />
+      {n}
+    </a>
+  ));
+  const body =
+    route === "Dashboard" ? (
+      <Dashboard />
+    ) : route === "Workout" ? (
+      <Workout />
+    ) : route === "Programs" || route === "Coach" ? (
+      <Programs key={route} coach={route === "Coach"} />
+    ) : route === "Exercises" ? (
+      <Exercises />
+    ) : route === "Analytics" ? (
+      <Analytics />
+    ) : ["Recovery", "Body Metrics", "Cardio"].includes(route) ? (
+      <Tracking key={route} kind={route} />
+    ) : route === "History" ? (
+      <History />
+    ) : route === "Training Tools" ? (
+      <Tools />
+    ) : route === "Settings" ? (
+      <Settings />
+    ) : (
+      <article>
+        <h1>Page unavailable</h1>
+        <button onClick={() => go("Dashboard")}>Dashboard</button>
+      </article>
+    );
+  return (
+    <>
+      <a
+        href="#main"
+        className="skip"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector<HTMLElement>("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <aside>
+        <div className="brand">
+          <Dumbbell /> Training Tracker
+        </div>
+        <nav aria-label="Main navigation">
+          {links.slice(0, 4)}
+          <hr />
+          {links.slice(4, 9)}
+          <hr />
+          {links.slice(9)}
+        </nav>
+        <div className="profile">
+          <UserRound />
+          <div>
+            {mode === "demo" ? "Demo profile" : "Personal profile"}
+            <small>Local workspace</small>
+          </div>
+        </div>
+      </aside>
+      <div className="shell">
+        <header className="top">
+          <span>
+            <PanelLeft /> <i>/</i> {route}
+          </span>
+          <div>
+            <button
+              className="theme"
+              aria-label="Toggle theme"
+              onClick={() =>
+                change((b) => (b.theme = b.theme === "dark" ? "light" : "dark"))
+              }
+            >
+              {db.theme === "dark" ? <Sun /> : <Moon />}
+            </button>
+            <button
+              className="mode"
+              onClick={() => switchMode(mode === "demo" ? "personal" : "demo")}
+            >
+              {mode === "demo" ? <FlaskConical /> : <UserRound />}
+              {mode === "demo" ? "Demo mode" : "Personal profile"}
+              <ArrowRight />
+            </button>
+          </div>
+        </header>
+        <main id="main" tabIndex={-1} key={mode}>
+          {body}
+        </main>
+      </div>
+      <nav className="bottom" aria-label="Mobile navigation">
+        {[0, 1, 2, 4].map((i) => links[i])}
+        <button onClick={() => menu(true)}>
+          <Menu />
+          More
+        </button>
+      </nav>
+      {more && (
+        <Modal title="Navigation" close={() => menu(false)}>
+          <nav className="allnav">{links}</nav>
+        </Modal>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <Provider>
+      <App />
+    </Provider>
+  </React.StrictMode>,
+);
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js");
+  });

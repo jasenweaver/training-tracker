@@ -1,2 +1,18 @@
-# training-tracker
-Strength training log, program builder and performance analytics with offline workout tracking.
+# Training Tracker
+
+Training Tracker is a device-local strength training log. The demonstration profile opens with twelve weeks of synthetic training. Switch to the personal profile in the top bar or Settings to begin with empty records.
+
+## Run
+
+Use Node.js 24 and npm. Run `npm ci` followed by `npm run dev`. Open the printed URL under `/training-tracker/`. Run `npm run build` and `npx vite preview` to exercise the production service worker.
+
+## Included
+
+- Six editable schedules, 161 exercises, a set-by-set workout logger, prior performance, effort targets, editable recommendations and automatic rest timing.
+- Session history, filtered charts, muscle maps, personal records, daily recovery, body measurements and cardio.
+- Nine gym tools, gym profiles, program exchange, local backups and CSV exports.
+- Responsive layouts, two themes, keyboard support and an installable offline shell.
+
+The project targets GitHub Pages at the repository subpath. The presence of deployment configuration in this repository does not establish a successful deployment.
+
+See [user guide](docs/USER-GUIDE.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA-MODEL.md), [testing](docs/TESTING.md), [deployment](docs/DEPLOYMENT.md), [limitations](docs/KNOWN-LIMITATIONS.md) and [roadmap](docs/ROADMAP.md).

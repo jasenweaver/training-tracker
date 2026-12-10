@@ -1,0 +1,75 @@
+name: Test and publish Training Tracker
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages-deployment
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish site
+        id: publish
+        uses: actions/deploy-pages@v4
+      - name: Verify published HTML and assets
+        env:
+          SITE_URL: ${{ steps.publish.outputs.page_url }}
+        run: |
+          python - <<'PY'
+          import os, time, urllib.request
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+          class Resources(HTMLParser):
+              paths = []
+              def handle_starttag(self, tag, attributes):
+                  attrs = dict(attributes)
+                  if tag == "script" and "src" in attrs: self.paths.append(attrs["src"])
+                  if tag == "link" and attrs.get("rel") == "stylesheet": self.paths.append(attrs["href"])
+          base = os.environ["SITE_URL"]
+          for attempt in range(12):
+              try:
+                  html = urllib.request.urlopen(base, timeout=15).read().decode()
+                  assert "<title>Training Tracker</title>" in html
+                  parser = Resources()
+                  parser.feed(html)
+                  assert len(parser.paths) >= 2
+                  for path in parser.paths + ["manifest.webmanifest", "sw.js"]:
+                      with urllib.request.urlopen(urljoin(base, path), timeout=15) as reply:
+                          assert reply.status == 200
+                  break
+              except Exception:
+                  if attempt == 11: raise
+                  time.sleep(10)
+          PY

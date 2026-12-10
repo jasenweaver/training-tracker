@@ -1,3 +1,4 @@
+import { diary, emptyDiary } from "./nutrition";
 import { z } from "zod";
 export const types = [
   "Working",
@@ -135,7 +136,8 @@ const gym = z.object({
 });
 const goal = z.object({ id, name: id, target: val, metric: id, deadline: str });
 export const database = z.object({
-  schema: z.literal(2),
+  schema: z.literal(3),
+  diary,
   programs: z.array(program),
   active: str,
   anchor: z.iso.date(),
@@ -279,7 +281,17 @@ export function validate(raw: unknown) {
   return db;
 }
 export function migrate(raw: unknown) {
-  if (raw && typeof raw === "object" && "schema" in raw && raw.schema === 1)
-    return validate({ ...raw, schema: 2, notifications: false });
+  if (
+    raw &&
+    typeof raw === "object" &&
+    "schema" in raw &&
+    (raw.schema === 1 || raw.schema === 2)
+  )
+    return validate({
+      ...raw,
+      ...(raw.schema === 1 ? { notifications: false } : {}),
+      schema: 3,
+      diary: emptyDiary(),
+    });
   return validate(raw);
 }

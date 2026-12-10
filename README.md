@@ -10,6 +10,7 @@ Use Node.js 24 and npm. Run `npm ci` followed by `npm run dev`. Open the printed
 
 - Six editable schedules, 161 exercises, a set-by-set workout logger, prior performance, effort targets, editable recommendations and automatic rest timing.
 - Session history, filtered charts, muscle maps, personal records, daily recovery, body measurements and cardio.
+- Nutrition diary with portion-scaled calories and macros, plus supplement routines and intake history.
 - Nine gym tools, gym profiles, program exchange, local backups and CSV exports.
 - Responsive layouts, two themes, keyboard support and an installable offline shell.
 

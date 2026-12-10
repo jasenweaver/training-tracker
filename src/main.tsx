@@ -8,6 +8,8 @@ import {
   ChartNoAxesCombined,
   HeartPulse,
   Ruler,
+  Utensils,
+  Pill,
   Footprints,
   History as HistoryIcon,
   Calculator,
@@ -28,6 +30,8 @@ import { Programs } from "./Programs";
 import { Exercises } from "./Exercises";
 import { Analytics, History } from "./Review";
 import { Tracking } from "./Tracking";
+import { Nutrition } from "./NutritionPage";
+import { Supplements } from "./Supplements";
 import { Tools } from "./Tools";
 import { Settings } from "./Settings";
 import { go, Modal } from "./ui";
@@ -42,6 +46,8 @@ const nav = [
   ["Body Metrics", Ruler],
   ["Cardio", Footprints],
   ["History", HistoryIcon],
+  ["Nutrition", Utensils],
+  ["Supplements", Pill],
   ["Training Tools", Calculator],
   ["Coach", ClipboardList],
   ["Settings", SettingsIcon],
@@ -99,6 +105,10 @@ function App() {
       <Tracking key={route} kind={route} />
     ) : route === "History" ? (
       <History />
+    ) : route === "Nutrition" ? (
+      <Nutrition />
+    ) : route === "Supplements" ? (
+      <Supplements />
     ) : route === "Training Tools" ? (
       <Tools />
     ) : route === "Settings" ? (
@@ -128,9 +138,9 @@ function App() {
         <nav aria-label="Main navigation">
           {links.slice(0, 4)}
           <hr />
-          {links.slice(4, 9)}
+          {links.slice(4, 11)}
           <hr />
-          {links.slice(9)}
+          {links.slice(11)}
         </nav>
         <div className="profile">
           <UserRound />

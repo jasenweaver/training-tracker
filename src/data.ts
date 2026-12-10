@@ -1,3 +1,4 @@
+import { emptyDiary, demoDiary } from "./nutrition";
 import {
   type DB,
   type Program,
@@ -123,7 +124,8 @@ export function programs() {
 }
 export function seed(demo = false): DB {
   const db: DB = {
-    schema: 2,
+    schema: 3,
+    diary: demo ? demoDiary(today()) : emptyDiary(),
     programs: programs(),
     active: "return",
     anchor: today(),

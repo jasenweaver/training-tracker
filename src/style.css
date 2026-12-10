@@ -940,3 +940,18 @@ dialog header {
   background: var(--pale);
   border-bottom: 3px solid var(--accent);
 }
+.diary-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.diary-totals strong {
+  font-size: 1.3rem;
+  display: block;
+}
+.diary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

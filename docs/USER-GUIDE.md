@@ -21,3 +21,9 @@ Coaches can edit instructions in Programs or Coach and export JSON. Send that fi
 Settings exports a complete profile as JSON. Restore into the same profile type and confirm replacement. Store backups privately. Browser or operating-system storage cleanup can remove local records.
 
 On iPhone, open the deployed site in Safari, choose Share, Add to Home Screen and Add. Open the installed app online once before training offline. Keep backups from the context where you normally record workouts.
+
+## Nutrition and supplements
+
+Open Nutrition or Supplements from the sidebar, or More on a phone. In Nutrition, enter the label values for one serving and the number of servings eaten. Daily totals multiply each entered value by servings. Reuse a recent food for another meal. Set optional daily targets yourself. Missing macro values are flagged. Food entries use manual label data.
+
+In Supplements, add a daily routine with the amount, unit and timing you use. Tap Taken or Skip for a scheduled intake. Edit the log to change the actual amount, time or notes. Log intake records an additional or one-time dose. Ending a routine retains its previous entries. Food and supplement data are included in Settings backups and remain available offline.

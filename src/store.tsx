@@ -9,6 +9,8 @@ import {
 import { get, update } from "idb-keyval";
 import { migrate, type DB } from "./model";
 import { seed } from "./data";
+import { demoDiary } from "./nutrition";
+import { today } from "./model";
 import { library } from "./catalog";
 type Change = (fn: (db: DB) => void) => void;
 type Mode = "demo" | "personal";
@@ -34,10 +36,14 @@ export function Provider({ children }: { children: ReactNode }) {
     const init = async () => {
       await queue.current;
       const key = "tt-" + mode;
-      await update(
-        key,
-        (old) => old ?? { revision: 0, data: seed(mode === "demo") },
-      );
+      await update(key, (old) => {
+        if (!old) return { revision: 0, data: seed(mode === "demo") };
+        const stored = old.data ?? old;
+        if (stored.schema === 3) return old;
+        const data = migrate(stored);
+        if (mode === "demo") data.diary = demoDiary(today());
+        return { revision: (old.revision ?? 0) + 1, data };
+      });
       const row = await get(key);
       if (alive) {
         ref.current = migrate(row.data ?? row);

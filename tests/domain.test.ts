@@ -112,7 +112,7 @@ describe("profiles and snapshots", () => {
   it("round trips versioned profiles", () =>
     expect(validate(JSON.parse(JSON.stringify(db)))).toEqual(db));
   it("migrates version 1 and rejects unknown schema", () => {
-    expect(migrate({ ...db, schema: 1 }).schema).toBe(2);
+    expect(migrate({ ...db, schema: 1 }).schema).toBe(3);
     expect(() => migrate({ ...db, schema: 50 })).toThrow();
   });
   it("rejects duplicates and broken references", () => {
